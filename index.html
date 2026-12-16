@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modo Caverna</title>
+<meta name="claude:search" content="App pessoal de disciplina em tema escuro, no estilo modo caverna. Missões diárias sem horário fixo, cada uma com cronômetro: jejum, academia, estudo, leitura, meditação, espiritualidade e pregão. Gera relatórios de tempo por semana, média diária e constância, e tem checklist de trading. Lembra um rastreador de hábitos com cronômetros.">
+<link rel="icon" href="icone-192.jpg"><link rel="apple-touch-icon" href="icone-512.jpg"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0F0E0D">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0F0E0D;--box:#1A1817;--box2:#242120;--line:#2F2B28;--ink:#EDE8E2;--soft:#A39C94;--ac:#F0A830;--onac:#140F0B;--bad:#E0574B;--mid:#7A5A22;--F:Archivo,Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:var(--F);font-stretch:80%;font-weight:850;line-height:1.05;margin:0}
+h2{font-size:22px;margin:28px 0 10px}h3{font-size:18px;margin:0 0 6px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:600;background:var(--box2)}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{background:var(--box2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+label{font-size:14px;color:var(--soft);display:block;margin:12px 0 4px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);color:var(--onac)}.out{background:transparent;border:1.5px solid var(--line)}
+.sm{min-height:36px;padding:0 14px;font-size:14px}
+.card{background:var(--box);border-radius:18px;padding:16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{flex:1}
+.soft{color:var(--soft)}.hot{color:var(--ac)}.bad{color:var(--bad)}.tiny{font-size:13px;color:var(--soft)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--box);border-radius:16px;padding:12px 14px}.stat .num{font-size:28px;display:block}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:8px}
+.list{list-style:none;margin:0;padding:0}.list>li{padding:12px 0;border-bottom:1px solid var(--line)}.list>li:last-child{border:0}
+.say{color:var(--ac);font-weight:600;margin:6px 0 0}
+.yn{display:flex;gap:6px}.yn button{min-height:36px;padding:0 14px;font-size:14px;background:transparent;border:1.5px solid var(--line)}
+.yn button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.yn button.on.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.q{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.q span{flex:1}
+.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end}
+.days7 div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+.days7 i{width:100%;background:var(--line);border-radius:5px;min-height:3px}.days7 i.hit{background:var(--ac)}.days7 i.part{background:var(--mid)}
+.days7 span{font-size:12px;color:var(--soft)}.days7 em{font-style:normal;font-size:11px;font-weight:600;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{max-width:760px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+.bot{position:fixed;left:0;right:0;bottom:0;background:#0A0908;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.bot button{background:none;color:var(--soft);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px;min-height:54px;padding:4px 0}
+.bot svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bot [aria-current]{color:var(--ac)}
+@media(min-width:960px){.bot{left:50%;transform:translateX(-50%);max-width:620px;bottom:16px;border:1px solid var(--line);border-radius:20px;padding:6px}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10;display:flex;align-items:flex-end;justify-content:center}.ov[hidden]{display:none}
+.sheet{background:var(--box);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:22px}}
+</style>
+<main id="app"><p class="soft">Carregando…</p></main>
+<nav class="bot" id="bot" aria-label="Menu"></nav>
+<div class="ov" id="ov" hidden><form class="sheet" id="sheet"></form></div>
+
+<script>
+{
+const H=36e5,DAY=864e5,TURN=4,KEY="modo-caverna-v2";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dk=ts=>{const d=new Date(ts-TURN*H);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const kd=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const add=(k,n)=>{const d=kd(k);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const diff=(a,b)=>Math.round((kd(b)-kd(a))/DAY);
+const wd=k=>kd(k).getDay(),wkStart=k=>add(k,-((wd(k)+6)%7));
+const days=(a,b)=>{const o=[];for(let k=a;k<=b;k=add(k,1))o.push(k);return o};
+const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+":"+pad(d.getMinutes())};
+const clock=ms=>{const s=Math.max(0,Math.floor(ms/1e3)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":"+pad(m):m)+":"+pad(s%60)};
+const hm=min=>{min=Math.round(min);return min<60?min+" min":Math.floor(min/60)+"h"+(min%60?pad(min%60):"")};
+const hh=h=>(Math.round(h*10)/10).toString().replace(".",",")+"h";
+const fday=k=>kd(k).toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"short"}).replace(/\./g,"");
+const L1="DSTQQSS";
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>dk(Date.now());
+const sum=(a,f=x=>x)=>a.reduce((s,x)=>s+(+f(x)||0),0),avg=a=>a.length?sum(a)/a.length:0;
+const REASONS=["Trabalho","Cansaço","Sem vontade","Distração","Imprevisto","Família","Doença","Outro"];
+const PRE=["Dormi adequadamente","Estou emocionalmente preparado","Revisei o plano operacional","Identifiquei os cenários","Defini o limite de risco do dia","Aceito uma operação negativa","Defini o horário de encerramento","Nenhuma ordem esquecida na plataforma"];
+const POST=[["Segui o plano?",1],["Respeitei o limite de operações?",1],["Parei no horário?",1],["Operei por impulso?",0],["Fiz operação fora da estratégia?",0],["Registrei os erros?",1]];
+const TRIG=["Overtrading","Recuperar prejuízo","Ganância após a meta","Medo de perder a oportunidade","Impulsividade","Sem planejamento","Não consegui encerrar"];
+const RQ=["O que eu prometi fazer hoje?","O que eu fiz de verdade?","Onde falhei e por quê?","O que corrijo amanhã?","Qual foi a vitória do dia?"];
+const LEVELS=["Recruta","Iniciado","Constante","Firme","Disciplinado","Inabalável","Mestre da caverna"];
+const ALL=[0,1,2,3,4,5,6],UTIL=[1,2,3,4,5];
+const DEF=[["esp","Espiritualidade",15,ALL],["med","Meditação",10,ALL],["leit","Leitura",30,ALL],["est","Estudo",60,ALL],["acad","Academia",60,[1,2,3,4,5,6]],["preg","Pregão",0,UTIL],["rev","Revisão do dia",10,ALL]].map(([id,name,goal,d])=>({id,name,goal,days:d}));
+
+const blank=()=>({cfg:{start:today(),fast:16,maxTrades:3,closeAt:"13:30"},ms:DEF,sess:[],runs:{},fast:null,fasts:[],skip:{},pages:{},tr:{},beh:[],rv:{},sample:false});
+
+
+let S=blank(),ready=false,mode="db",col=null,syncMsg="",wTimer=null,busy=false;const last={};
+const LISTF=["skip","pages","tr","rv"];
+function split(){const docs={core:{cfg:S.cfg,ms:S.ms,runs:S.runs,fast:S.fast,beh:S.beh}};const m=k=>docs["m-"+k.slice(0,7)]??={sess:[],fasts:[],skip:{},pages:{},tr:{},rv:{}};
+ S.sess.forEach(x=>m(dk(x.s)).sess.push(x));S.fasts.forEach(x=>m(dk(x.e)).fasts.push(x));for(const f of LISTF)for(const k in S[f])m(k)[f][k]=S[f][k];return docs}
+function assemble(docs){const s=blank();s.sess=[];s.fasts=[];for(const d of docs){const v=JSON.parse(JSON.stringify(d.data()||{}));if(d.id==="core"){for(const f of["cfg","ms","runs","fast","beh"])if(v[f]!==undefined)s[f]=v[f];s.cfg={...blank().cfg,...s.cfg}}
+ else if(d.id.startsWith("m-")){s.sess.push(...(v.sess||[]));s.fasts.push(...(v.fasts||[]));for(const f of LISTF)Object.assign(s[f],v[f]||{})}}
+ s.sess.sort((a,b)=>a.s-b.s);s.fasts.sort((a,b)=>a.e-b.e);return s}
+function save(){if(mode==="local"){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return}if(!ready)return;clearTimeout(wTimer);wTimer=setTimeout(flush,400)}
+async function flush(){wTimer=null;if(busy){wTimer=setTimeout(flush,400);return}busy=true;const docs=split();
+ try{for(const id in docs){const j=JSON.stringify(docs[id]);if(last[id]===j)continue;await col.doc(id).set(JSON.parse(j));last[id]=j}if(syncMsg){syncMsg="";render()}}
+ catch(e){syncMsg=e?.code==="quota_exceeded"?"O espaço de dados encheu. Apague registros antigos no backup.":"Ainda não salvou na nuvem. Tentando de novo…";render();if(e?.code!=="invalid_argument"&&e?.code!=="quota_exceeded")wTimer=setTimeout(flush,4000)}
+ busy=false}
+let view=location.hash.slice(1)||"hoje",tab={},wOff=0;
+
+// ---------- cálculos ----------
+const M=id=>S.ms.find(m=>m.id===id);
+const on=(m,k)=>m.days.includes(wd(k));
+const mins=(id,k)=>sum(S.sess.filter(s=>s.m===id&&dk(s.s)===k),s=>(s.e-s.s)/6e4)+(S.runs[id]&&dk(S.runs[id])===k?(Date.now()-S.runs[id])/6e4:0);
+const fastOf=k=>{const l=S.fasts.filter(f=>dk(f.e)===k).map(f=>(f.e-f.s)/H);if(S.fast&&k===today())l.push((Date.now()-S.fast)/H);return l.length?Math.max(...l):0};
+const prog=(m,k)=>m.goal?Math.min(1,mins(m.id,k)/m.goal):mins(m.id,k)>0?1:0;
+const done=(m,k)=>prog(m,k)>=1;
+function score(k){const L=S.ms.filter(m=>on(m,k)),p=L.map(m=>prog(m,k));p.push(Math.min(1,fastOf(k)/S.cfg.fast));return Math.round(avg(p)*100)}
+const klass=s=>s>=90?"Excelente":s>=80?"Boa execução":s>=70?"Atenção":s>=50?"Abaixo do esperado":"Baixa execução";
+function streakOf(test){const t=today();let k=test(t)?t:add(t,-1),n=0;while(k>=S.cfg.start&&n<9999){const r=test(k);if(r===null){k=add(k,-1);continue}if(!r)break;n++;k=add(k,-1)}return n}
+const mStreak=m=>streakOf(k=>on(m,k)?done(m,k):null);
+const fStreak=()=>streakOf(k=>fastOf(k)>=S.cfg.fast);
+const dayStreak=()=>streakOf(k=>score(k)>=70);
+function level(){let xp=sum(days(S.cfg.start,add(today(),-1)),score),n=0,need=600;while(xp>=need){xp-=need;n++;need=Math.round(need*1.25)}return{n,name:LEVELS[Math.min(n,6)],rest:xp,need}}
+function week(off){const s=add(wkStart(today()),-7*off),all=days(s,add(s,6)),el=all.filter(k=>k<=today()&&k>=S.cfg.start);return{s,all,el}}
+function mWeek(m,W){const d=W.el.filter(k=>on(m,k)),tot=sum(W.el,k=>mins(m.id,k)),ses=S.sess.filter(x=>x.m===m.id&&W.el.includes(dk(x.s))).length;return{tot,avg:W.el.length?tot/W.el.length:0,hit:d.filter(k=>done(m,k)).length,of:d.length,ses,miss:d.filter(k=>k<today()&&!done(m,k)).map(k=>S.skip[k]?.[m.id]).filter(Boolean)}}
+function fWeek(W){const F=S.fasts.filter(f=>W.el.includes(dk(f.e))),h=F.map(f=>(f.e-f.s)/H);return{n:F.length,avg:avg(h),max:h.length?Math.max(...h):0,hit:h.filter(x=>x>=S.cfg.fast).length,tot:sum(h)}}
+function provoke(){const k=today(),L=S.ms.filter(m=>on(m,k)),left=L.filter(m=>!done(m,k)),h=new Date().getHours(),run=Object.keys(S.runs);
+ if(run.length)return"Cronômetro rodando. Termine o que começou.";
+ if(!left.length)return"Todas as missões cumpridas. Amanhã de novo, sem negociar.";
+ if(h>=20)return`${left.length} missões abertas e o dia acabando. Qual vai ser a desculpa?`;
+ if(h>=14)return`Ainda faltam ${left.map(m=>m.name.toLowerCase()).slice(0,3).join(", ")}. O trabalho não é desculpa para zerar.`;
+ return"Missões não têm horário. Têm prazo: hoje."}
+
+// ---------- modal ----------
+let onSubmit=null;
+function sheet(html,fn,ok="Salvar"){$("sheet").innerHTML=html+`<div class="row" style="margin-top:18px"><button type="button" class="out" data-a="x">Cancelar</button><span class="sp"></span><button class="pri">${ok}</button></div>`;onSubmit=fn;$("ov").hidden=false;setTimeout(()=>$("sheet").querySelector("input,select,textarea")?.focus(),30)}
+const closeSheet=()=>{$("ov").hidden=true;onSubmit=null};
+$("sheet").addEventListener("submit",e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));if(onSubmit&&onSubmit(o)===false)return;closeSheet();save();render()});
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeSheet()});
+const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join("");
+const toast=t=>{const e=document.createElement("div");e.textContent=t;e.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;font-weight:600;max-width:90vw;text-align:center";document.body.append(e);setTimeout(()=>e.remove(),2600)};
+
+// ---------- telas ----------
+const NAV=[["hoje","Hoje","M4 20h4v-5h4v-5h4V5h4"],["rel","Relatório","M5 20V10M12 20V4M19 20v-7"],["trader","Trader","M4 18l5-6 4 3 7-9"],["rev","Revisão","M5 4h14v16H5zM9 9h6M9 13h6"],["aj","Ajustes","M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4"]];
+const ico=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const navs=()=>$("bot").innerHTML=NAV.map(([v,n,d])=>`<button data-go="${v}"${v===view?" aria-current=page":""}>${ico(d)}${n}</button>`).join("");
+const head=(t,say)=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><img src="icone-192.jpg" alt="" width="44" height="44" style="border-radius:12px;flex:none"><div style="flex:1"><h1 style="font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</h1><span class="tiny">${fday(today())}</span></div></div>${syncMsg?`<p class="tiny bad" style="margin:6px 0 0">${esc(syncMsg)}</p>`:""}${say?`<p class="say">${esc(say)}</p>`:""}${S.sample?`<p class="tiny" style="margin:8px 0 0">Prévia com dados de exemplo. <button class="sm out" data-a="wipe">Zerar e começar</button></p>`:""}`;
+const V={};
+
+V.hoje=()=>{const k=today(),sc=score(k),lv=level(),L=S.ms.filter(m=>on(m,k)),off=S.ms.filter(m=>!on(m,k)),fh=S.fast?(Date.now()-S.fast)/H:0,fp=Math.min(1,fh/S.cfg.fast);
+ const card=m=>{const t=mins(m.id,k),p=prog(m,k),run=S.runs[m.id],st=mStreak(m),sk=S.skip[k]?.[m.id];
+  return`<li class="card" style="margin-top:10px;${run?"border:1.5px solid var(--ac)":""}"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><div class="row" style="gap:8px"><b style="font-size:17px">${esc(m.name)}</b>${p>=1?`<span class="hot" aria-label="cumprida">✓</span>`:""}</div>
+   <div class="tiny">${run?`<span class="hot">rodando · <span data-since="${run}"></span></span>`:`${hm(t)}${m.goal?" de "+hm(m.goal):""}`}${st>1?` · ${st} dias seguidos`:""}${sk&&!p?` · <span class="bad">${esc(sk)}</span>`:""}</div></div>
+   ${run?`<button class="pri" data-a="stop" data-id="${m.id}">Parar</button>`:`<button class="${p>=1?"out":"pri"}" data-a="go" data-id="${m.id}">Iniciar</button>`}</div>
+   ${m.goal?`<div class="bar" style="margin-top:10px"><i style="width:${p*100}%"></i></div>`:""}
+   ${run?"":`<div class="row" style="margin-top:8px;gap:6px"><button class="sm out" data-a="manual" data-id="${m.id}">Lançar tempo</button>${p<1?`<button class="sm out" data-a="skipM" data-id="${m.id}">Não vou fazer</button>`:""}</div>`}</li>`};
+ return head("Modo Caverna",provoke())+`
+ <section class="card" style="margin-top:14px"><div class="row" style="align-items:flex-end;flex-wrap:nowrap"><div><span class="tiny">Dia ${diff(S.cfg.start,k)+1} na caverna</span><div class="num" style="font-size:56px;color:var(--ac)">${sc}</div><span class="tiny">índice de hoje · ${klass(sc)}</span></div><span class="sp"></span>
+ <div style="text-align:right"><span class="tiny">Nível ${lv.n+1}</span><div style="font-family:var(--F);font-weight:800;font-size:20px">${lv.name}</div><span class="tiny">${dayStreak()} dias seguidos acima de 70</span></div></div>
+ <div class="bar" style="margin-top:12px"><i style="width:${lv.rest/lv.need*100}%"></i></div><span class="tiny">${lv.need-lv.rest} pontos para o próximo nível</span></section>
+ <section class="card" style="margin-top:10px;${S.fast?"border:1.5px solid var(--ac)":""}"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><span class="tiny">Jejum · meta ${S.cfg.fast}h${fStreak()>1?" · "+fStreak()+" dias seguidos":""}</span>
+  <div class="num" style="font-size:44px;font-variant-numeric:tabular-nums" ${S.fast?`data-since="${S.fast}"`:""}>${S.fast?"":"Comendo"}</div>
+  <span class="tiny">${S.fast?(fp>=1?`Meta batida às ${hhmm(S.fast+S.cfg.fast*H)}. Cada hora a mais é bônus.`:`Começou às ${hhmm(S.fast)} · meta às ${hhmm(S.fast+S.cfg.fast*H)}`):`Último: ${S.fasts.length?hh((S.fasts.at(-1).e-S.fasts.at(-1).s)/H):"—"}`}</span></div>
+  <button class="${S.fast?"out":"pri"}" data-a="fast">${S.fast?"Encerrar":"Começar"}</button></div>
+  ${S.fast?`<div class="bar" style="margin-top:10px;height:10px"><i style="width:${fp*100}%"></i></div><button class="sm" style="background:none;color:var(--soft);padding:0;margin-top:6px" data-a="fastEdit">Corrigir hora de início</button>`:`<button class="sm" style="background:none;color:var(--soft);padding:0;margin-top:6px" data-a="fastManual">Lançar jejum que já fiz</button>`}</section>
+ <h2>Missões de hoje · ${L.filter(m=>done(m,k)).length} de ${L.length}</h2><p class="tiny" style="margin:-4px 0 0">Sem horário fixo. Faça na ordem que o seu dia deixar.</p>
+ <ul class="list">${L.map(card).join("")}</ul>
+ ${off.length?`<p class="tiny" style="margin-top:14px">Folga hoje: ${off.map(m=>esc(m.name)).join(", ")}</p>`:""}`};
+
+V.rel=()=>{const W=week(wOff),P=week(wOff+1),n=W.el.length,Pc={...P,el:P.all.slice(0,n).filter(k=>k>=S.cfg.start)};
+ const arrow=(a,b,f)=>b?`<span class="tiny ${a>=b?"hot":"bad"}">${a>=b?"▲":"▼"} ${f(b)}</span>`:"";
+ const sc=Math.round(avg(W.el.map(score))),psc=Math.round(avg(Pc.el.map(score)));
+ const F=fWeek(W),PF=fWeek(Pc);
+ const bars7=(f,max,goal)=>`<div class="days7" style="height:96px;margin-top:10px">${W.all.map(k=>{const v=k<=today()&&k>=S.cfg.start?f(k):null;return`<div><em>${v?v.l:""}</em><i class="${v&&v.x>=goal?"hit":v&&v.x?"part":""}" style="height:${v?Math.min(100,v.x/max*100):0}%"></i><span>${L1[wd(k)]}</span></div>`}).join("")}</div>`;
+ const verdict=sc>=85?"Semana de caverna. Repita.":sc>=70?"Firme, mas dá para mais. Não afrouxe.":sc>=50?"Meio caminho. Meia disciplina não fecha semana.":"Semana fraca. Você está negociando com a preguiça.";
+ const weak=S.ms.map(m=>({m,r:mWeek(m,W)})).filter(o=>o.r.of).sort((a,b)=>a.r.hit/a.r.of-b.r.hit/b.r.of)[0];
+ const txt=[`RELATÓRIO MODO CAVERNA · ${fday(W.s)} a ${fday(add(W.s,6))}`,`Índice médio ${sc} (${klass(sc)})`,`Jejum: ${F.n} jejuns · média ${hh(F.avg)} · maior ${hh(F.max)} · ${F.hit} com ${S.cfg.fast}h+`,...S.ms.map(m=>{const r=mWeek(m,W);return`${m.name}: ${hm(r.tot)} na semana · média ${hm(r.avg)}/dia · ${r.hit}/${r.of} dias`}),`Ponto fraco: ${weak?weak.m.name:"—"}`].join("\n");
+ return head("Relatório",verdict)+`
+ <div class="row" style="margin-top:14px"><button class="sm out" data-a="wk" data-n="1" aria-label="Semana anterior">‹</button><b style="flex:1;text-align:center">${wOff===0?"Esta semana":wOff===1?"Semana passada":"Há "+wOff+" semanas"}<br><span class="tiny">${fday(W.s)} a ${fday(add(W.s,6))}</span></b><button class="sm out" data-a="wk" data-n="-1" ${wOff===0?"disabled":""} aria-label="Próxima semana">›</button></div>
+ <section class="card" style="margin-top:10px"><div class="row" style="align-items:flex-end"><div><span class="tiny">Índice médio</span><div class="num" style="font-size:52px;color:var(--ac)">${sc}</div></div><div style="padding-bottom:8px"><b>${klass(sc)}</b><br>${arrow(sc,psc,x=>x)}</div></div>
+ <p class="tiny" style="margin:8px 0 0">Comparado com os mesmos ${n} dias da semana anterior.${weak?` Ponto fraco: <b class="bad">${esc(weak.m.name)}</b> (${weak.r.hit} de ${weak.r.of} dias).`:""}</p></section>
+ <h2>Jejum</h2><section class="card"><div class="g3"><div><span class="tiny">Jejuns</span><div class="num" style="font-size:26px">${F.n}</div>${arrow(F.n,PF.n,x=>x)}</div><div><span class="tiny">Média</span><div class="num" style="font-size:26px">${hh(F.avg)}</div>${arrow(F.avg,PF.avg,hh)}</div><div><span class="tiny">Com ${S.cfg.fast}h+</span><div class="num" style="font-size:26px">${F.hit}</div>${arrow(F.hit,PF.hit,x=>x)}</div></div>
+  <p class="tiny" style="margin:8px 0 0">Maior jejum: ${hh(F.max)} · total ${hh(F.tot)} em jejum</p>
+  ${bars7(k=>{const h=fastOf(k);return{x:h,l:h?hh(h):""}},20,S.cfg.fast)}</section>
+ ${S.ms.map(m=>{const r=mWeek(m,W),p=mWeek(m,Pc);return`<h2>${esc(m.name)}</h2><section class="card"><div class="g3"><div><span class="tiny">Total na semana</span><div class="num" style="font-size:24px">${hm(r.tot)}</div>${arrow(r.tot,p.tot,hm)}</div><div><span class="tiny">Média por dia</span><div class="num" style="font-size:24px">${hm(r.avg)}</div>${arrow(r.avg,p.avg,hm)}</div><div><span class="tiny">Dias cumpridos</span><div class="num" style="font-size:24px">${r.hit}/${r.of}</div><span class="tiny">${r.ses} sessões</span></div></div>
+  ${m.id==="leit"?`<p class="tiny" style="margin:8px 0 0">${sum(W.el,k=>S.pages[k]||0)} páginas na semana</p>`:""}
+  ${r.miss.length?`<p class="tiny" style="margin:8px 0 0">Motivos das falhas: <span class="bad">${r.miss.map(esc).join(", ")}</span></p>`:""}
+  ${bars7(k=>{const x=mins(m.id,k);return{x,l:x?Math.round(x)+"'":""}},Math.max(m.goal*1.6,30,...W.el.map(k=>mins(m.id,k))),m.goal||1)}</section>`}).join("")}
+ <h2>Constância · últimas 12 semanas</h2><section class="card">${[{name:"Jejum",t:k=>fastOf(k)>=S.cfg.fast?1:fastOf(k)?.5:0},...S.ms.map(m=>({name:m.name,t:k=>on(m,k)?prog(m,k):null}))].map(o=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><span class="tiny" style="width:96px;flex:none">${esc(o.name)}</span><div style="flex:1;display:grid;grid-template-columns:repeat(84,minmax(0,1fr));gap:1px">${days(add(today(),-83),today()).map(k=>{const v=k<S.cfg.start?null:o.t(k);return`<i style="display:block;height:14px;border-radius:2px;background:${v==null?"var(--box2)":v>=1?"var(--ac)":v>0?"var(--mid)":"#3A2422"}"></i>`}).join("")}</div></div>`).join("")}
+ <p class="tiny" style="margin:8px 0 0">Dourado: cumprida · marrom: parcial · vermelho escuro: não fez</p></section>
+ <button class="out" style="margin-top:14px" data-a="copy" data-t="${esc(txt)}">Copiar relatório</button> <span class="tiny" id="cpy"></span>`};
+
+V.trader=()=>{const k=today(),d=S.tr[k]||(S.tr[k]={pre:{},trades:0,fora:0,imp:0,closed:null,pnl:"",post:{}}),ok=PRE.every((_,i)=>d.pre[i]===true),no=PRE.some((_,i)=>d.pre[i]===false),pm=mins("preg",k),run=S.runs.preg;
+ const q=x=>{const t=S.tr[x];if(!t||!Object.keys(t.post||{}).length)return null;const g=POST.filter(([_,v],i)=>t.post[i]===!!v).length;return Math.max(0,Math.round(g/POST.length*100-15*((+t.imp||0)+(+t.fora||0))-(t.trades>S.cfg.maxTrades?15:0)))};
+ const say=no?"Você marcou NÃO no checklist. Hoje não opere.":!ok?"Sem checklist completo, sem operação.":d.trades>=S.cfg.maxTrades&&d.closed==null?"Limite de operações atingido. Encerre agora.":d.closed!=null?"Sessão encerrada. Agora o diário.":"Liberado. Execute o plano, não a emoção.";
+ const tb=tab.tr||(d.closed!=null?"depois":ok?"durante":"antes"),T=(id,n)=>`<button class="sm ${tb===id?"pri":"out"}" data-a="tab" data-v="tr" data-id="${id}">${n}</button>`;
+ const td=days(add(k,-27),add(k,-1)).filter(x=>S.tr[x]),Q=td.map(x=>({x,q:q(x),p:+S.tr[x].pnl||0})).filter(o=>o.q!=null),quad=(a,b)=>Q.filter(o=>(o.p>=0)===a&&(o.q>=75)===b).length;
+ return head("Trader",say)+`
+ <section class="card" style="margin-top:14px"><div class="row"><div style="flex:1"><span class="tiny">Tempo de pregão hoje</span><div class="num" style="font-size:34px" ${run?`data-since="${run}"`:""}>${run?"":hm(pm)}</div></div>${run?`<button class="pri" data-a="stop" data-id="preg">Parar</button>`:`<button class="pri" data-a="go" data-id="preg" ${!ok?"disabled":""}>Iniciar pregão</button>`}</div>${!ok?`<p class="tiny" style="margin:6px 0 0">O cronômetro libera depois do checklist.</p>`:""}</section>
+ <div class="row" style="margin:14px 0 6px">${T("antes","Antes")}${T("durante","Durante")}${T("depois","Depois")}${T("diario","Gatilhos")}${T("4s","4 semanas")}</div>
+ ${tb==="antes"?`<section class="card"><h3>Checklist · ${PRE.filter((_,i)=>d.pre[i]).length}/8</h3>${PRE.map((p,i)=>`<div class="q"><span>${p}</span><div class="yn"><button class="${d.pre[i]===true?"on":""}" data-a="pre" data-i="${i}" data-v="1">Sim</button><button class="${d.pre[i]===false?"on no":""}" data-a="pre" data-i="${i}" data-v="0">Não</button></div></div>`).join("")}<p class="${ok?"hot":"bad"}" style="font-weight:700;margin:12px 0 0">${ok?"LIBERADO PARA OPERAR":no?"NÃO OPERE HOJE":"CHECKLIST INCOMPLETO"}</p></section>`:""}
+ ${tb==="durante"?`<section class="card"><div class="row"><div style="flex:1"><span class="tiny">Operações</span><div class="num" style="font-size:60px;${d.trades>S.cfg.maxTrades?"color:var(--bad)":""}">${d.trades}<span class="tiny"> / ${S.cfg.maxTrades}</span></div></div><button class="out" data-a="cnt" data-f="trades" data-n="-1" aria-label="Menos uma">−</button><button class="pri" data-a="cnt" data-f="trades" data-n="1" ${!ok||d.closed!=null?"disabled":""}>+ Operação</button></div>
+  <div class="q"><span>Fora da estratégia · <b>${d.fora}</b></span><button class="sm out" data-a="cnt" data-f="fora" data-n="1">+1</button></div><div class="q"><span>Por impulso · <b>${d.imp}</b></span><button class="sm out" data-a="cnt" data-f="imp" data-n="1">+1</button></div>
+  ${d.closed==null?`<p class="say">Bater a meta não é convite para continuar operando. Encerramento às ${S.cfg.closeAt}.</p><button class="pri" style="width:100%;margin-top:10px" data-a="closeS">Encerrar sessão</button>`:`<p class="tiny">Sessão encerrada às ${hhmm(d.closed)}</p>`}</section>`:""}
+ ${tb==="depois"?`<section class="card"><label for="pnl">Resultado do dia (US$)</label><input id="pnl" type="number" inputmode="decimal" data-c="pnl" value="${esc(d.pnl)}"><p class="tiny">O resultado não entra na nota. Dia negativo bem executado é vitória.</p>${POST.map(([p],i)=>`<div class="q"><span>${p}</span><div class="yn"><button class="${d.post[i]===true?"on":""}" data-a="post" data-i="${i}" data-v="1">Sim</button><button class="${d.post[i]===false?"on":""}" data-a="post" data-i="${i}" data-v="0">Não</button></div></div>`).join("")}<p style="margin:12px 0 0">Qualidade de execução: <b class="hot">${q(k)??"—"}</b></p></section>`:""}
+ ${tb==="diario"?`<button class="pri" data-a="behAdd">Registrar gatilho</button><ul class="list" style="margin-top:8px">${S.beh.slice().reverse().map(b=>`<li><div class="row"><b class="bad" style="flex:1">${esc(b.trig)}</b><span class="tiny">${fday(b.day)} · ${esc(b.emo)}</span></div><div>${esc(b.what)}</div><div class="tiny hot">Corrigir: ${esc(b.fix)}</div></li>`).join("")||`<li class="tiny">Nenhum gatilho registrado.</li>`}</ul>`:""}
+ ${tb==="4s"?`<section class="card"><h3>Resultado × qualidade · ${Q.length} pregões</h3><div class="g2" style="margin-top:8px"><div class="stat" style="background:var(--box2)"><span class="num">${quad(true,true)}</span><span class="tiny">Positivo e bem executado</span></div><div class="stat" style="background:var(--box2)"><span class="num hot">${quad(false,true)}</span><span class="tiny">Negativo e bem executado · vitória</span></div><div class="stat" style="background:var(--box2)"><span class="num bad">${quad(true,false)}</span><span class="tiny">Positivo com impulso · alerta</span></div><div class="stat" style="background:var(--box2)"><span class="num bad">${quad(false,false)}</span><span class="tiny">Negativo e mal executado</span></div></div>
+  <p class="tiny" style="margin:10px 0 0">Qualidade média ${Math.round(avg(Q.map(o=>o.q)))} · resultado US$ ${sum(Q,o=>o.p)} · tempo médio de pregão ${hm(avg(td.map(x=>mins("preg",x))))}</p></section>`:""}`};
+
+V.rev=()=>{const k=today(),r=S.rv[k]?.a||[],L=S.ms.filter(m=>on(m,k));
+ return head("Revisão do dia",S.rv[k]?"Revisão feita. Agora descanse.":"Sem revisão, o dia não fecha.")+`
+ <section class="card" style="margin-top:14px"><h3>O que o registro diz</h3>${L.map(m=>`<div class="q"><span>${esc(m.name)}</span><span class="${done(m,k)?"hot":"bad"}">${hm(mins(m.id,k))}${done(m,k)?" ✓":""}</span></div>`).join("")}<div class="q"><span>Jejum</span><span class="${fastOf(k)>=S.cfg.fast?"hot":""}">${hh(fastOf(k))}</span></div></section>
+ <form class="card" id="rvf" style="margin-top:10px">${RQ.map((q,i)=>`<label for="rq${i}">${q}</label><textarea id="rq${i}" name="q${i}">${esc(r[i])}</textarea>`).join("")}<button class="pri" style="width:100%;margin-top:14px" data-a="rvSave">${S.rv[k]?"Atualizar revisão":"Salvar revisão"}</button></form>
+ <p class="tiny" style="margin-top:12px">Salvar a revisão conta como a missão "Revisão do dia".</p>`};
+
+V.aj=()=>head("Ajustes")+`
+ <section class="card" style="margin-top:14px"><h3>Missões</h3><p class="tiny">Meta diária em minutos e os dias em que cada missão vale. Meta 0 = só registrar o tempo.</p>
+ <ul class="list">${S.ms.map(m=>`<li class="row"><span style="flex:1">${esc(m.name)} <span class="tiny">· ${m.goal?hm(m.goal)+"/dia":"só tempo"} · ${m.days.length===7?"todo dia":m.days.map(d=>L1[d]).join("")}</span></span><button class="sm out" data-a="mEdit" data-id="${m.id}">Editar</button></li>`).join("")}</ul>
+ <button class="out" style="margin-top:8px" data-a="mEdit">Nova missão</button></section>
+ <form class="card" id="cfgf" style="margin-top:10px"><h3>Metas</h3><div class="g2"><div><label for="c1">Jejum (horas)</label><input id="c1" name="fast" type="number" min="1" max="48" value="${S.cfg.fast}"></div><div><label for="c2">Limite de operações</label><input id="c2" name="maxTrades" type="number" min="1" value="${S.cfg.maxTrades}"></div><div><label for="c3">Encerrar pregão às</label><input id="c3" name="closeAt" type="time" value="${S.cfg.closeAt}"></div><div><label for="c4">Entrei na caverna em</label><input id="c4" name="start" type="date" value="${S.cfg.start}"></div></div><button class="pri" style="width:100%;margin-top:14px" data-a="cfgSave">Salvar</button></form>
+ <section class="card" style="margin-top:10px"><h3>Backup</h3><p class="tiny">Seus dados ficam salvos neste aparelho. Copie o backup de vez em quando e guarde (ex.: mande para você no WhatsApp). Para levar a outro aparelho, cole o texto lá e toque em Carregar.</p><textarea id="bk" style="font-size:12px">${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button class="sm out" data-a="copy" data-t="__bk">Copiar</button><button class="sm out" data-a="bkLoad">Carregar o texto colado</button><span class="tiny" id="cpy"></span></div></section>`;
+
+// ---------- ações ----------
+const at=(t,k=today())=>{const[h,m]=t.split(":").map(Number),d=kd(k);d.setHours(h,m,0,0);return d.getTime()};
+const ago=t=>{let ts=at(t);const now=Date.now();if(ts>now)ts-=DAY;return ts};
+const A={
+ x:closeSheet,
+ go:e=>{const m=M(e.id),others=Object.keys(S.runs).filter(id=>id!==e.id);S.runs[e.id]=Date.now();save();render();toast(others.length?`${M(others[0]).name} continua rodando também.`:`${m.name} começou. Sem celular.`)},
+ stop:e=>{const m=M(e.id),s=S.runs[e.id],min=(Date.now()-s)/6e4;
+  sheet(`<h3>${esc(m.name)} · ${hm(min)}</h3>${e.id==="leit"?`<label for="pg">Páginas lidas</label><input id="pg" name="pages" type="number" min="0" inputmode="numeric">`:""}<label for="nt">O que foi feito? (opcional)</label><input id="nt" name="note" maxlength="120">`,o=>{if(min>=1)S.sess.push({id:uid(),m:e.id,s,e:Date.now(),note:o.note});if(+o.pages){const k=dk(s);S.pages[k]=(S.pages[k]||0)+ +o.pages}delete S.runs[e.id];if(e.id==="preg"&&S.tr[today()]&&S.tr[today()].closed==null)S.tr[today()].closed=Date.now()},"Salvar sessão")},
+ manual:e=>{const m=M(e.id);sheet(`<h3>Lançar tempo · ${esc(m.name)}</h3><p class="tiny">Esqueceu de iniciar? Lance aqui. Fica marcado como lançado à mão.</p><div class="g2"><div><label for="m1">Começou às</label><input id="m1" name="t" type="time" required></div><div><label for="m2">Minutos</label><input id="m2" name="min" type="number" min="1" required inputmode="numeric" value="${m.goal||30}"></div></div>${e.id==="leit"?`<label for="pg">Páginas lidas</label><input id="pg" name="pages" type="number" min="0" inputmode="numeric">`:""}`,o=>{const s=ago(o.t);S.sess.push({id:uid(),m:e.id,s,e:s+o.min*6e4,manual:true});if(+o.pages){const k=dk(s);S.pages[k]=(S.pages[k]||0)+ +o.pages}})},
+ skipM:e=>{const m=M(e.id);sheet(`<h3>Não vou fazer: ${esc(m.name)}</h3><p class="tiny">Fica registrado. Não apaga a falha, só explica.</p><label for="s1">Motivo</label><select id="s1" name="why">${opts(REASONS)}</select>`,o=>{(S.skip[today()]??={})[e.id]=o.why})},
+ fast:()=>{if(S.fast){const h=(Date.now()-S.fast)/H;if(h>.02)S.fasts.push({s:S.fast,e:Date.now()});S.fast=null;toast(h>=S.cfg.fast?`${hh(h)} de jejum. Meta cumprida.`:`${hh(h)}. Faltaram ${hh(S.cfg.fast-h)} para a meta.`)}else S.fast=Date.now();save();render()},
+ fastEdit:()=>sheet(`<h3>Hora de início do jejum</h3><label for="f1">Comecei às</label><input id="f1" name="t" type="time" required value="${hhmm(S.fast)}">`,o=>{S.fast=ago(o.t)}),
+ fastManual:()=>sheet(`<h3>Lançar jejum</h3><div class="g2"><div><label for="f1">Começou (ontem/hoje)</label><input id="f1" name="s" type="time" required value="20:00"></div><div><label for="f2">Terminou às</label><input id="f2" name="e" type="time" required value="12:00"></div></div>`,o=>{const e=ago(o.e);let s=at(o.s,dk(e));if(s>=e)s-=DAY;S.fasts.push({s,e,manual:true})}),
+ wk:e=>{wOff=Math.max(0,wOff+ +e.n);render()},
+ tab:e=>{tab[e.v]=e.id;render()},
+ pre:e=>{S.tr[today()].pre[e.i]=e.v==="1";save();render()},
+ post:e=>{S.tr[today()].post[e.i]=e.v==="1";save();render()},
+ cnt:e=>{const d=S.tr[today()];d[e.f]=Math.max(0,(+d[e.f]||0)+ +e.n);save();render();if(e.f==="trades"&&d.trades===S.cfg.maxTrades)toast("Limite atingido. Encerre a sessão.")},
+ closeS:()=>{const d=S.tr[today()];d.closed=Date.now();if(S.runs.preg){S.sess.push({id:uid(),m:"preg",s:S.runs.preg,e:Date.now()});delete S.runs.preg}tab.tr="depois";save();render()},
+ behAdd:()=>sheet(`<h3>Gatilho</h3><label for="b1">O que aconteceu</label><select id="b1" name="trig">${opts(TRIG)}</select><label for="b2">Descreva</label><textarea id="b2" name="what" required></textarea><label for="b3">Emoção</label><select id="b3" name="emo">${opts(["Ansiedade","Raiva","Medo","Euforia","Frustração","Ganância","Tédio"])}</select><label for="b4">O que corrigir</label><input id="b4" name="fix" required maxlength="120">`,o=>{S.beh.push({id:uid(),day:today(),...o})}),
+ rvSave:()=>{const f=new FormData($("rvf")),k=today();S.rv[k]={a:RQ.map((_,i)=>f.get("q"+i)),ts:Date.now()};if(!mins("rev",k)&&M("rev"))S.sess.push({id:uid(),m:"rev",s:Date.now()-10*6e4,e:Date.now()});save();toast("Revisão salva.");render()},
+ mEdit:e=>{const m=e.id?M(e.id):{name:"",goal:30,days:ALL};sheet(`<h3>${e.id?"Editar":"Nova"} missão</h3><label for="e1">Nome</label><input id="e1" name="name" required maxlength="30" value="${esc(m.name)}"><label for="e2">Meta diária (min)</label><input id="e2" name="goal" type="number" min="0" required value="${m.goal}"><label>Dias</label><div class="row">${[1,2,3,4,5,6,0].map(d=>`<label style="margin:0;color:var(--ink)"><input type="checkbox" name="d${d}" ${m.days.includes(d)?"checked":""} style="width:20px;min-height:20px"> ${L1[d]}</label>`).join("")}</div>${e.id&&!["preg","rev"].includes(e.id)?`<button type="button" class="sm out" style="margin-top:14px;color:var(--bad)" data-a="mDel" data-id="${m.id}">Remover missão</button>`:""}`,o=>{const ds=ALL.filter(d=>o["d"+d]);if(!ds.length){toast("Escolha ao menos um dia.");return false}const n={name:o.name.trim(),goal:+o.goal,days:ds};if(e.id)Object.assign(m,n);else S.ms.push({id:uid(),...n})})},
+ mDel:e=>{S.ms=S.ms.filter(m=>m.id!==e.id);closeSheet();save();render()},
+ cfgSave:()=>{const f=Object.fromEntries(new FormData($("cfgf")));S.cfg.fast=+f.fast;S.cfg.maxTrades=+f.maxTrades;S.cfg.closeAt=f.closeAt;S.cfg.start=f.start||S.cfg.start;save();toast("Salvo.");render()},
+ copy:async e=>{const t=e.t==="__bk"?$("bk").value:e.t;try{await navigator.clipboard.writeText(t);$("cpy").textContent="Copiado."}catch(x){$("cpy").textContent="Selecione e copie à mão."}},
+ bkLoad:()=>{try{const s=JSON.parse($("bk").value);if(!s.ms)throw 0;S=s;save();toast("Carregado.");render()}catch(x){toast("Texto inválido.")}},
+ wipe:()=>sheet(`<h3>Começar do zero</h3><p class="soft">Apaga os dados de exemplo. Hoje vira o dia 1.</p>`,()=>{S=blank()},"Zerar")
+};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}const b=e.target.closest("[data-a]");if(!b)return;e.preventDefault();A[b.dataset.a]?.(b.dataset,b)});
+document.addEventListener("change",e=>{if(e.target.dataset.c==="pnl"){S.tr[today()].pnl=e.target.value===""?"":+e.target.value;save()}});
+function go(v){view=V[v]?v:"hoje";if(location.hash.slice(1)!==view)history.replaceState(null,"","#"+view);render();scrollTo(0,0)}
+addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(V[v]&&v!==view)go(v)});
+function tick(){document.querySelectorAll("[data-since]").forEach(e=>e.textContent=clock(Date.now()-+e.dataset.since))}
+function render(){if(!ready)return;if(!V[view])view="hoje";const y=scrollY;$("app").innerHTML=V[view]();navs();tick();scrollTo(0,y)}
+async function boot(){$("app").innerHTML=`<p class="soft" style="margin-top:40vh;text-align:center">Entrando na caverna…</p>`;
+ const C=window.claude;let db=null,uid=null;
+ const slow=setTimeout(()=>{if(!ready)$("app").innerHTML=`<p class="soft" style="margin-top:35vh;text-align:center">Seus dados ainda não chegaram. Verifique a internet; o app continua tentando.</p>`},10000);
+ try{const[u,d]=await Promise.all([C?.use?.("user"),C?.use?.("db")]);db=d;uid=u?await u.id():null}catch(e){}
+ if(!db||!uid){clearTimeout(slow);mode="local";try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.ms)S=x}catch(e){}try{navigator.storage?.persist?.()}catch(e){}ready=true;render();return}
+ col=db.collection("data/users/"+uid);
+ col.onSnapshot(snap=>{if(busy||wTimer)return;S=assemble(snap.docs);for(const d of snap.docs)last[d.id]=JSON.stringify(d.data());
+  if(!snap.metadata.fromCache&&!ready){ready=true;clearTimeout(slow)}if(ready&&$("ov").hidden&&!document.activeElement?.matches("input,textarea,select"))render()},
+  e=>{clearTimeout(slow);if(!ready){ready=true;syncMsg="Não foi possível abrir seus dados na nuvem agora. Recarregue mais tarde antes de registrar.";render()}else{syncMsg="A sincronização parou. Recarregue o app.";render()}})}
+boot();setInterval(tick,1000);if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});setInterval(()=>{if($("ov").hidden&&!document.activeElement?.matches("input,textarea,select"))render()},60000);
+}
+</script>
+</body>
+</html>
