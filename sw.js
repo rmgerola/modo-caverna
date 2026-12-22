@@ -1,5 +1,5 @@
 // Troque a versão a cada atualização do app
-const C='forja-v2',F=['./','index.html','manifest.json','inter.woff2','barlow.woff2','barlow-i.woff2','brasao.jpg','abertura.jpg','metas.jpg','forja-192.png','forja-512.png','forja-redondo-512.png'];
+const C='forja-v3',F=['./','index.html','manifest.json','inter.woff2','barlow.woff2','barlow-i.woff2','brasao.jpg','abertura.jpg','metas.jpg','forja-192.png','forja-512.png','forja-redondo-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 // apaga só os caches deste app: o endereço é dividido com outros apps
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&/^(forja|caverna)-/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
